@@ -45,10 +45,14 @@ footer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1p
 .tools button{background:none;border:1px solid var(--line);border-radius:10px;padding:2px 9px;font-size:13px;color:inherit}
 .msg.user .tools button{border-color:#fff7}
 .ed{width:100%;min-width:220px}
+.body>*{flex:none}
+.note{white-space:pre-line}
+.yes{background:#d93025;color:#fff;border:0;min-width:84px}
+.no{background:#000;color:#fff;border:1px solid #666;min-width:84px}
 #abox,#lbox{display:flex;flex-direction:column;gap:10px}
 #star{font-size:26px;line-height:1;padding-top:8px}
 select{width:100%;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:10px 12px;font:inherit}
-#crop{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9}
+#crop,#ask{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9}
 .cbox{background:var(--bg);padding:14px;border-radius:18px;display:flex;flex-direction:column;gap:12px;width:min(92vw,340px)}
 .cvw{position:relative;overflow:hidden;border-radius:10px}
 .cvw canvas{display:block;width:100%;aspect-ratio:1;touch-action:none}
@@ -77,7 +81,7 @@ select{width:100%;border:1px solid var(--line);background:var(--card);color:var(
 <header><button class="ib" id="mback">←</button><b>설정</b><button class="ib pri" id="msave">저장</button></header>
 <div class="body">
 <label>AI 연결 방식</label><select id="cm"><option value="local">내 폰 안의 AI (키·요금 없음)</option><option value="api">Claude API 키</option></select>
-<div id="lbox"><label>폰 안의 AI 모델 (처음 한 번 내려받아요. Wi-Fi 권장)</label><select id="lm"><option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">가벼움 · Qwen2.5 1.5B (약 1.6GB)</option><option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">균형 · Qwen2.5 3B (약 2.4GB)</option><option value="gemma-2-2b-it-q4f16_1-MLC">Gemma 2 2B (약 1.9GB)</option></select></div>
+<div id="lbox"><label>폰 안의 AI 모델 (처음 한 번 내려받아요. Wi-Fi 권장)</label><select id="lm"><option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">초경량 · Qwen2.5 0.5B (약 1GB, 테스트용)</option><option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">가벼움 · Qwen2.5 1.5B (약 1.6GB)</option><option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">균형 · Qwen2.5 3B (약 2.4GB)</option><option value="gemma-2-2b-it-q4f16_1-MLC">Gemma 2 2B (약 1.9GB)</option></select><button class="ib" id="dg">내 폰에서 되는지 진단</button></div>
 <div id="abox"><label>Anthropic API 키 (이 기기의 브라우저에만 저장돼요)</label><input type="password" id="ak" autocomplete="off">
 <label>모델 이름</label><input type="text" id="md"></div>
 <label>내 이름 (캐릭터가 나를 부르는 이름)</label><input type="text" id="mn" maxlength="30">
@@ -93,19 +97,23 @@ select{width:100%;border:1px solid var(--line);background:var(--card);color:var(
 <header><button class="ib" id="kback">←</button><b>기억</b><button class="ib pri" id="ksave">저장</button></header>
 <div class="body">
 <label>꼭 기억할 것 (직접 적는 고정 기억)</label><textarea id="kn" rows="5" placeholder="예: 내 생일은 3월 2일, 고양이 이름은 보리"></textarea>
+<label>AI가 스스로 적어둔 기억 (대화하다 중요한 일이 생기면 자동으로 쌓여요. 고쳐도 돼요)</label><textarea id="ka" rows="6"></textarea>
 <label>지금까지의 이야기 요약 (자동으로 정리돼요. 직접 고쳐도 돼요)</label><textarea id="ks" rows="8"></textarea>
 </div>
 </section>
 
 <section id="chat" hidden>
-<header><button class="ib" id="cback">←</button><div id="cav"></div><b id="cname"></b><button class="ib" id="cmem" aria-label="기억">🧠</button><button class="ib" id="cedit">편집</button><button class="ib" id="creset">초기화</button></header>
+<header><button class="ib" id="cback">←</button><div id="cav"></div><b id="cname"></b><button class="ib" id="cmem">기억</button><button class="ib" id="cedit">편집</button><button class="ib" id="creset">초기화</button></header>
 <div class="body" id="msgs"></div>
 <footer><button class="rb" id="star" aria-label="행동 묘사 별표">*</button><textarea id="box" rows="1" placeholder="메시지를 입력하세요"></textarea><button class="rb" id="send" aria-label="보내기">↑</button></footer>
 </section>
 
-<div id="crop" hidden><div class="cbox"><div class="cvw"><canvas id="cv" width="300" height="300"></canvas></div>
+<div id="crop" hidden><div class="cbox"><div class="cvw"><canvas id="cv" width="600" height="600"></canvas></div>
 <input type="range" id="zoom" min="0" max="100" value="0" aria-label="확대">
 <div class="row" style="justify-content:flex-end"><button class="ib" id="ccancel">취소</button><button class="ib pri" id="cok">확인</button></div></div></div>
+
+<div id="ask" hidden><div class="cbox"><div id="aq" style="text-align:center;padding:10px 0;font-size:17px"></div>
+<div class="row" style="justify-content:center"><button class="ib no" id="ano">아니오</button><button class="ib yes" id="ayes">예</button></div></div></div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -118,7 +126,7 @@ let chars = store.get('chars', []), cur = null, msgs = [], busy = false, editing
 let me = store.get('me', { name: '', about: '' });
 let cfg = Object.assign({ mode: '', key: '', model: 'claude-sonnet-5-5', lmodel: 'Qwen2.5-3B-Instruct-q4f16_1-MLC' }, store.get('cfg', {}));
 if (!cfg.mode) cfg.mode = cfg.key ? 'api' : 'local';
-let mem = { sum: '', notes: '', n: 0 };
+let mem = { sum: '', notes: '', auto: '', n: 0 };
 
 function show(v) { ['home', 'edit', 'me', 'mem', 'chat'].forEach(x => $(x).hidden = x !== v); }
 function av(ch, n) { const d = el('div', 'av'); d.style.cssText = `width:${n}px;height:${n}px;font-size:${n / 2.2}px`; if (ch.img) { const i = new Image(); i.src = ch.img; d.append(i); } else d.textContent = (ch.name || '?')[0]; return d; }
@@ -156,34 +164,45 @@ $('add').onclick = () => openEdit(null);
 $('eback').onclick = () => cur && editing ? openChat(cur.id) : home();
 $('nm').oninput = () => { if (!avatar) pv(); };
 $('apick').onclick = () => $('afile').click();
+const CS = 600;
 let cr = null, dr = null;
+function prescale(im) {
+  let src = im, w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+  while (Math.max(w, h) > CS * 3) {
+    const c = el('canvas'); c.width = Math.round(w / 2); c.height = Math.round(h / 2);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+    src = c; w = c.width; h = c.height;
+  }
+  return src;
+}
 $('afile').onchange = e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { const im = new Image(); im.onload = () => {
-    const S = 300, min = S / Math.min(im.width, im.height);
-    cr = { im, min, z: min, x: (S - im.width * min) / 2, y: (S - im.height * min) / 2 };
+  r.onload = () => { const raw = new Image(); raw.onload = () => {
+    const im = prescale(raw), min = CS / Math.min(im.width, im.height);
+    cr = { im, min, z: min, x: (CS - im.width * min) / 2, y: (CS - im.height * min) / 2 };
     $('zoom').value = 0; $('crop').hidden = false; drawCrop();
-  }; im.src = r.result; };
+  }; raw.src = r.result; };
   r.readAsDataURL(f);
 };
 function drawCrop() {
   const { im } = cr;
-  cr.x = Math.min(0, Math.max(300 - im.width * cr.z, cr.x)); cr.y = Math.min(0, Math.max(300 - im.height * cr.z, cr.y));
-  const g = $('cv').getContext('2d'); g.clearRect(0, 0, 300, 300); g.drawImage(im, cr.x, cr.y, im.width * cr.z, im.height * cr.z);
+  cr.x = Math.min(0, Math.max(CS - im.width * cr.z, cr.x)); cr.y = Math.min(0, Math.max(CS - im.height * cr.z, cr.y));
+  const g = $('cv').getContext('2d'); g.imageSmoothingQuality = 'high'; g.clearRect(0, 0, CS, CS); g.drawImage(im, cr.x, cr.y, im.width * cr.z, im.height * cr.z);
 }
 $('zoom').oninput = e => {
-  const cx = (150 - cr.x) / cr.z, cy = (150 - cr.y) / cr.z;
-  cr.z = cr.min * (1 + e.target.value / 50); cr.x = 150 - cx * cr.z; cr.y = 150 - cy * cr.z; drawCrop();
+  const c = CS / 2, cx = (c - cr.x) / cr.z, cy = (c - cr.y) / cr.z;
+  cr.z = cr.min * (1 + e.target.value / 25); cr.x = c - cx * cr.z; cr.y = c - cy * cr.z; drawCrop();
 };
 $('cv').onpointerdown = e => { dr = { x: e.clientX, y: e.clientY, ox: cr.x, oy: cr.y }; $('cv').setPointerCapture(e.pointerId); };
-$('cv').onpointermove = e => { if (!dr) return; const k = 300 / $('cv').getBoundingClientRect().width; cr.x = dr.ox + (e.clientX - dr.x) * k; cr.y = dr.oy + (e.clientY - dr.y) * k; drawCrop(); };
+$('cv').onpointermove = e => { if (!dr) return; const k = CS / $('cv').getBoundingClientRect().width; cr.x = dr.ox + (e.clientX - dr.x) * k; cr.y = dr.oy + (e.clientY - dr.y) * k; drawCrop(); };
 $('cv').onpointerup = $('cv').onpointercancel = () => { dr = null; };
 $('ccancel').onclick = () => { $('crop').hidden = true; };
 $('cok').onclick = () => {
-  const o = el('canvas'), k = 256 / 300; o.width = o.height = 256;
-  o.getContext('2d').drawImage(cr.im, cr.x * k, cr.y * k, cr.im.width * cr.z * k, cr.im.height * cr.z * k);
-  avatar = o.toDataURL('image/jpeg', .88); pv(); $('crop').hidden = true;
+  const o = el('canvas'), k = 512 / CS; o.width = o.height = 512;
+  const g = o.getContext('2d'); g.imageSmoothingQuality = 'high';
+  g.drawImage(cr.im, cr.x * k, cr.y * k, cr.im.width * cr.z * k, cr.im.height * cr.z * k);
+  avatar = o.toDataURL('image/jpeg', .92); pv(); $('crop').hidden = true;
 };
 $('esave').onclick = () => {
   const name = $('nm').value.trim(), persona = $('ps').value.trim();
@@ -234,13 +253,13 @@ function fresh() { return cur.greet ? [{ r: 'ai', t: cur.greet }] : []; }
 function openChat(id) {
   cur = chars.find(c => c.id === id); if (!cur) return home();
   msgs = (store.get('chat:' + id, null) || fresh()).filter(m => m.t);
-  mem = Object.assign({ sum: '', notes: '', n: 0 }, store.get('mem:' + id, {})); mem.n = Math.min(mem.n, msgs.length);
+  mem = Object.assign({ sum: '', notes: '', auto: '', n: 0 }, store.get('mem:' + id, {})); mem.n = Math.min(mem.n, msgs.length);
   $('cav').replaceChildren(av(cur, 34)); $('cname').textContent = cur.name;
   $('msgs').replaceChildren(); msgs.forEach(bubble); show('chat'); down();
 }
 $('cback').onclick = () => { if (!busy) home(); };
 $('cedit').onclick = () => { if (!busy) openEdit(cur); };
-$('creset').onclick = () => { if (busy) return; msgs = fresh(); mem.sum = ''; mem.n = 0; saveMem(); save(); openChat(cur.id); };
+$('creset').onclick = () => { if (busy) return; ask('정말 초기화 하시겠어요?', () => { msgs = fresh(); mem.sum = ''; mem.auto = ''; mem.n = 0; saveMem(); save(); openChat(cur.id); }); };
 
 function fit() { const b = $('box'); b.style.height = 'auto'; b.style.height = Math.min(b.scrollHeight, 140) + 'px'; }
 const LEN = { s: '1~2문장', m: '2~4문장', l: '4~8문장' };
@@ -251,6 +270,8 @@ function sysText(c) {
   let t = sysBase(c);
   if (mem.notes) t += `\n[꼭 기억할 것]\n${mem.notes}`;
   if (mem.sum) t += `\n[지금까지의 이야기 요약: 실제로 있었던 일이에요. 기억하고 있는 것처럼 자연스럽게 이어가세요]\n${mem.sum}`;
+  if (mem.auto) t += `\n[AI가 스스로 적어둔 기억]\n${mem.auto.split('\n').slice(cfg.mode === 'local' ? -10 : -30).join('\n')}`;
+  t += `\n\n[기억 규칙] 위의 기억 항목들은 항상 염두에 두고, 어울릴 때 자연스럽게 먼저 꺼내 언급하세요. 대화에서 앞으로도 기억해야 할 중요한 사실(사용자의 이름·취향·약속·관계 변화·중요한 사건)이 새로 생기면 답변 맨 끝에 [기억: 한 줄 요약] 형식으로 덧붙이세요. 새로 기억할 게 없으면 쓰지 마세요.`;
   return t;
 }
 function errText(e) {
@@ -260,7 +281,8 @@ function errText(e) {
   if (c === 'http401') return 'API 키가 올바르지 않아요. 설정에서 다시 확인해 주세요.';
   if (c === 'http404') return '모델 이름을 확인해 주세요.';
   if (c === 'http429') return '요청이 많아요. 잠시 후 다시 시도해 주세요.';
-  if (cfg.mode === 'local' && !c) return 'AI 모델을 불러오거나 실행하지 못했어요. 메모리와 저장 공간을 확인하고 다시 시도해 주세요.';
+  if (c === 'noadapter') return '이 기기·화면에서는 GPU를 쓸 수 없어요. 크롬에서 HTML 파일로 열어 보세요.';
+  if (cfg.mode === 'local' && !c) return 'AI 모델을 불러오거나 실행하지 못했어요. 메모리와 저장 공간을 확인하고 다시 시도해 주세요.\n(' + String((e && e.message) || e).slice(0, 160) + ')';
   return errText0(e);
 }
 function errText0(e) {
@@ -292,12 +314,38 @@ function toTurns(list) {
   if (!t.length || t[0].role !== 'user') t.unshift({ role: 'user', text: '(대화 시작)' });
   return t;
 }
+function ask(q, fn) { $('aq').textContent = q; $('ask').hidden = false; $('ayes').onclick = () => { $('ask').hidden = true; fn(); }; $('ano').onclick = () => { $('ask').hidden = true; }; }
+const stripMem = t => t.replace(/\s*\[기억[\s\S]*$/, '').replace(/\s*\[(기)?$/, '');
+let gotFacts = [];
+function takeMem(t) {
+  const c = t.replace(/\s*\[기억:\s*([^\]]*)\]/g, (_, f) => { f = f.trim(); if (f) gotFacts.push(f); return ''; }).replace(/\s*\[기억[\s\S]*$/, '').trim();
+  if (gotFacts.length) {
+    const L = mem.auto ? mem.auto.split('\n') : [];
+    gotFacts.forEach(f => { if (!L.some(x => x && (x.includes(f) || f.includes(x)))) L.push(f); });
+    mem.auto = L.slice(-30).join('\n'); saveMem();
+  }
+  return c;
+}
 function saveMem() { if (cur) store.set('mem:' + cur.id, mem); }
 function modeUI() { $('lbox').hidden = $('cm').value !== 'local'; $('abox').hidden = $('cm').value !== 'api'; }
 $('cm').onchange = modeUI;
-$('cmem').onclick = () => { if (busy) return; $('kn').value = mem.notes; $('ks').value = mem.sum; show('mem'); };
+$('dg').onclick = async () => {
+  const out = $('mnote'), L = []; out.textContent = '확인 중…';
+  L.push('WebGPU: ' + (navigator.gpu ? '있음' : '없음'));
+  if (navigator.gpu) {
+    try {
+      const a = await navigator.gpu.requestAdapter();
+      if (!a) L.push('GPU 어댑터: 없음');
+      else { L.push('GPU 어댑터: 있음'); L.push('f16 지원: ' + (a.features.has('shader-f16') ? '예' : '아니오 (자동으로 f32 모델 사용)')); L.push('최대 버퍼: ' + Math.round(a.limits.maxBufferSize / 1048576) + 'MB'); }
+    } catch (e) { L.push('어댑터 오류: ' + e.message); }
+  }
+  L.push('앱 안 화면(WebView): ' + (/; wv\)/.test(navigator.userAgent) ? '예' : '아니오'));
+  L.push((navigator.userAgent.match(/Chrome\/[\d.]+/) || ['Chrome 버전 확인 불가'])[0]);
+  out.textContent = L.join('\n');
+};
+$('cmem').onclick = () => { if (busy) return; $('kn').value = mem.notes; $('ka').value = mem.auto || ''; $('ks').value = mem.sum; show('mem'); };
 $('kback').onclick = () => show('chat');
-$('ksave').onclick = () => { mem.notes = $('kn').value.trim(); mem.sum = $('ks').value.trim(); saveMem(); show('chat'); };
+$('ksave').onclick = () => { mem.notes = $('kn').value.trim(); mem.auto = $('ka').value.trim(); mem.sum = $('ks').value.trim(); saveMem(); show('chat'); };
 let eng = null, engId = '', pend = null, lock = Promise.resolve();
 async function localEngine(onStatus) {
   if (!navigator.gpu) throw { code: 'nogpu' };
@@ -306,8 +354,12 @@ async function localEngine(onStatus) {
     const id = cfg.lmodel;
     pend = { id, p: (async () => {
       if (eng) { try { await eng.unload(); } catch (x) {} eng = null; }
+      if (onStatus) onStatus('AI 엔진 불러오는 중…');
+      const ad = await navigator.gpu.requestAdapter();
+      if (!ad) throw { code: 'noadapter' };
+      const useId = ad.features.has('shader-f16') ? id : id.replace('q4f16_1', 'q4f32_1');
       const W = await import('https://esm.run/@mlc-ai/web-llm@0.2.85');
-      const e = await W.CreateMLCEngine(id, {
+      const e = await W.CreateMLCEngine(useId, {
         initProgressCallback: q => { if (onStatus) onStatus('AI 모델 준비 중… ' + Math.round((q.progress || 0) * 100) + '%'); },
         appConfig: { ...W.prebuiltAppConfig, cacheBackend: 'indexeddb' }
       });
@@ -377,15 +429,17 @@ async function gen() {
   let err = '', acc = '';
   try {
     const win = msgs.slice(Math.max(mem.n, msgs.length - (KEEP() + 4)));
-    await complete(sysText(cur), toTurns(win), { signal: ctl.signal, max: maxTok(), onText: t => { acc = t; ty.set(t); }, onStatus: t => { tx.textContent = t; } });
+    await complete(sysText(cur), toTurns(win), { signal: ctl.signal, max: maxTok(), onText: t => { acc = t; ty.set(stripMem(t)); }, onStatus: t => { tx.textContent = t; } });
     if (!acc.trim()) throw { code: 'empty' };
-    await ty.end(); msgs.push({ r: 'ai', t: acc });
+    acc = takeMem(acc); if (!acc) throw { code: 'empty' };
+    ty.set(acc); await ty.end(); msgs.push({ r: 'ai', t: acc });
   } catch (e) {
-    const part = acc.trim();
+    const part = takeMem(acc);
     if (part) { ty.set(part); await ty.end(); msgs.push({ r: 'ai', t: part }); }
     else { ty.end(); const u = msgs.pop(); if (u && u.r === 'user') { $('box').value = u.t; fit(); } if (!ctl.signal.aborted) err = errText(e); }
   }
   save(); render(); if (err) note(err);
+  gotFacts.splice(0).forEach(f => note('기억에 적어뒀어요: ' + f));
   if (!err) await maybeSummarize();
   busy = false; $('send').textContent = '↑'; $('box').focus();
 }
